@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Management System</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Authentication View -->
+    <div id="authView" class="view-container active">
+        <div class="auth-card">
+            <div class="auth-header">
+                <i class="fa-solid fa-list-check logo-icon"></i>
+                <h1>TaskFlow</h1>
+                <p>Manage your productivity</p>
+            </div>
+            <form id="loginForm">
+                <div class="input-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="Enter your username" required autocomplete="username">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Log In</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Dashboard View -->
+    <div id="dashboardView" class="view-container hidden">
+        <header class="app-header">
+            <div class="logo">
+                <i class="fa-solid fa-list-check logo-icon"></i>
+                <h2>TaskFlow</h2>
+            </div>
+            <div class="header-actions">
+                <span id="welcomeMessage" class="welcome-msg"></span>
+                <button id="themeToggle" class="icon-btn" title="Toggle Dark/Light Mode">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <button id="logoutBtn" class="btn btn-outline" title="Log Out">
+                    <i class="fa-solid fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </header>
+
+        <main class="dashboard-content">
+            <!-- Statistics Section -->
+            <section class="stats-section">
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Total Tasks</h3>
+                        <p id="totalTasksCount">0</p>
+                    </div>
+                    <div class="stat-icon blue">
+                        <i class="fa-solid fa-tasks"></i>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Completed</h3>
+                        <p id="completedTasksCount">0</p>
+                    </div>
+                    <div class="stat-icon green">
+                        <i class="fa-solid fa-check-circle"></i>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Pending</h3>
+                        <p id="pendingTasksCount">0</p>
+                    </div>
+                    <div class="stat-icon orange">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                </div>
+                <div class="stat-card progress-card">
+                    <h3>Completion</h3>
+                    <div class="progress-container">
+                        <div class="progress-bar" id="progressBar"></div>
+                    </div>
+                    <p id="progressText">0%</p>
+                </div>
+            </section>
+
+            <!-- Main App Area: Split between Add Task Form and Task List -->
+            <div class="main-split">
+                <!-- Add Task Section -->
+                <aside class="add-task-sidebar">
+                    <div class="card form-card">
+                        <h2><i class="fa-solid fa-plus-circle"></i> Add New Task</h2>
+                        <form id="addTaskForm">
+                            <div class="input-group">
+                                <label for="taskTitle">Title</label>
+                                <input type="text" id="taskTitle" placeholder="What needs to be done?" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="taskDesc">Description (Optional)</label>
+                                <textarea id="taskDesc" placeholder="Add some details..." rows="3"></textarea>
+                            </div>
+                            <div class="input-row">
+                                <div class="input-group">
+                                    <label for="taskDue">Due Date</label>
+                                    <input type="date" id="taskDue" required>
+                                </div>
+                                <div class="input-group">
+                                    <label for="taskPriority">Priority</label>
+                                    <select id="taskPriority" required>
+                                        <option value="low">Low</option>
+                                        <option value="medium" selected>Medium</option>
+                                        <option value="high">High</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block">Add Task</button>
+                        </form>
+                    </div>
+                </aside>
+
+                <!-- Tasks List Section -->
+                <section class="tasks-board">
+                    <!-- Controls -->
+                    <div class="task-controls card">
+                        <div class="search-box">
+                            <i class="fa-solid fa-search"></i>
+                            <input type="text" id="searchInput" placeholder="Search tasks...">
+                        </div>
+                        <div class="filter-sort-group">
+                            <select id="filterSelect">
+                                <option value="all">All Status</option>
+                                <option value="completed">Completed</option>
+                                <option value="pending">Pending</option>
+                            </select>
+                            <select id="sortSelect">
+                                <option value="default">Default Order</option>
+                                <option value="dueDate">Due Date</option>
+                                <option value="priority">Priority</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Task Container -->
+                    <div class="tasks-container" id="tasksContainer">
+                        <!-- Empty State will be injected here if no tasks -->
+                        <!-- Tasks will be injected here -->
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Edit Task Modal -->
+    <div id="editModal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>Edit Task</h2>
+                <button id="closeModalBtn" class="icon-btn"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="editTaskForm">
+                    <input type="hidden" id="editTaskId">
+                    <div class="input-group">
+                        <label for="editTaskTitle">Title</label>
+                        <input type="text" id="editTaskTitle" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="editTaskDesc">Description</label>
+                        <textarea id="editTaskDesc" rows="3"></textarea>
+                    </div>
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="editTaskDue">Due Date</label>
+                            <input type="date" id="editTaskDue" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="editTaskPriority">Priority</label>
+                            <select id="editTaskPriority" required>
+                                <option value="low">Low</option>
+                                <option value="medium">Medium</option>
+                                <option value="high">High</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" id="cancelEditBtn" class="btn btn-outline">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
